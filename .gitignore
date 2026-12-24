@@ -1,8 +1,3 @@
 .terraform
 *.tfstate*
 terraform.tfvars
-
-
-# setup
-bootstrap-workshop/*.json
-bootstrap-workshop/*.tf.json
