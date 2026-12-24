@@ -28,3 +28,8 @@ Solutions are inside [solutions/0-basic](https://github.com/antonbabenko/terrafo
 1. Connect to EC2 instance by SSH (eg, using EC2 keypair).
 
 1. Using [terraform-aws-elb module](https://github.com/terraform-aws-modules/terraform-aws-elb/) create a public-facing Elastic Load Balancer which will stay in front of EC2 instances launched by an autoscaling group.
+
+
+## Other tasks
+
+- [IAM resources](tasks/iam/README.md) - IAM users, groups, permissions, roles, multiple AWS accounts, and assuming roles.
