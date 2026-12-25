@@ -2,26 +2,30 @@
 # 1. Set values of AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY environment variables.
 
 terraform {
-  required_version = ">= 0.12.6, < 0.14"
-
+  required_version = ">= 1.0"
   required_providers {
-    aws = ">= 2.46, < 4.0"
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 2.46, < 4.0"
+    }
   }
 }
 
 provider "aws" {
   region = "..."
+  profile = "..."
 }
 
 ###############
 # Local values
 ###############
 locals {
-  name = "tfworkshop-userX"
+  name = "tfworkshop-sesion0"
 
   tags = {
     Name  = local.name
-    Owner = "userX"
+    Owner = "lib"
+    Env   = "dev"
   }
 }
 
@@ -40,8 +44,8 @@ module "vpc" {
   private_subnets = ["..."]
   public_subnets  = ["..."]
 
-  enable_nat_gateway = true
-  single_nat_gateway = true
+  enable_nat_gateway = false
+  single_nat_gateway = false
 
   tags = local.tags
 }
@@ -51,43 +55,33 @@ module "vpc" {
 ##################################################
 data "aws_ami" "amazon_linux" {
   most_recent = true
-
-  owners = ["amazon"]
+  owners      = ["amazon"]
 
   filter {
-    name = "name"
-
-    values = [
-      "amzn-ami-hvm-*-x86_64-gp2",
-    ]
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-arm64-gp2"]
   }
-}
 
-data "template_file" "ec2_userdata" {
-  template = <<EOF
-#cloud-config
-runcmd:
-  - yum install -y nginx
-  - service nginx start
-EOF
+  filter {
+    name   = "architecture"
+    values = ["arm64"]
+  }
 
 }
 
 module "autoscaling" {
   source  = "terraform-aws-modules/autoscaling/aws"
-  version = "~> 3.0"
+  version = "~> 5.0"
 
-  name = local.name
+  name                   = local.name
+  update_default_version = true
 
   # Launch configuration
   image_id                     = "..." # @todo: use data-source aws_ami.amazon_linux
   instance_type                = "..."
   security_groups              = "..." # @todo: use output from ec2_security_group module (remember to convert it to a list)
-  user_data                    = "..." # @todo: use data-source template_file.ec2_userdata
+  user_data_base64             = "..." # @todo: use data-source template_file.ec2_userdata
   key_name                     = ""
-  associate_public_ip_address  = true
-  recreate_asg_when_lc_changes = true
-
   # Autoscaling group
   vpc_zone_identifier = "..." # @todo: use public_subnet output from vpc module
   health_check_type   = "EC2"
@@ -95,7 +89,7 @@ module "autoscaling" {
   max_size            = 1
   desired_capacity    = 1
 
-  tags_as_map = local.tags
+  tags = local.tags
 }
 
 ##################################################
@@ -110,11 +104,8 @@ module "ec2_security_group" {
   description = "EC2 security group with publicly open HTTP and SSH ports"
   vpc_id      = "..." # @todo: use output from vpc module
 
-  ingress_cidr_blocks = "..."
-  ingress_rules       = ["..."]
-
+  ingress_with_cidr_blocks = ["..."]
   egress_cidr_blocks = ["..."]
   egress_rules       = ["..."]
-
-  tags = local.tags
+  tags               = local.tags
 }
