@@ -21,10 +21,17 @@ Solution are inside [solution/main.tf](./solution/main.tf) directory.
 
 1. Verify that EC2 instance has been launched (using `aws_instance` data source, AWS CLI or AWS Console).
 
-1. Launch 2 similar EC2 instances (using [`count` meta-argument](https://www.terraform.io/docs/configuration/resources.html#meta-arguments) on `aws_instance` resource) and output their public IPs.
+```
+aws ec2 describe-images --owners amazon --filters "Name=name,Values=amzn*" --query 'sort_by(Images, &CreationDate)[].Name' --region us-east-1 --profile demo | grep -i "gp2"
+```
 
-1. Explore various [Terraform built-in functions](https://www.terraform.io/docs/configuration/functions.html) and learn the difference between accessing element in a list using short form (`[0]`) and [element() function](https://www.terraform.io/docs/configuration/functions/element.html).
+2. Launch 2 similar EC2 instances.
 
-1. Connect to EC2 instance by SSH (eg, using EC2 keypair).
+3. Explore autoscaling module and then add a section output to descripbe some attribute.  
 
-1. Using [terraform-aws-elb module](https://github.com/terraform-aws-modules/terraform-aws-elb/) create a public-facing Elastic Load Balancer which will stay in front of EC2 instances launched by an autoscaling group.
+4. Connect to EC2 instance by SSH (eg, allow only your ip).
+
+```
+curl -s https://checkip.amazonaws.com
+```
+
