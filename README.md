@@ -1,35 +1,42 @@
-# Terraform Basics - EC2 instance
+# IAM resources
 
 ## Goal
 
-Create EC2 instance running Amazon Linux AMI in the public subnet (default VPC) using [aws_instance](https://www.terraform.io/docs/providers/aws/r/instance.html) resource and [aws_ami](https://www.terraform.io/docs/providers/aws/d/ami.html) data-source.
+Learn how to manage IAM resources on AWS using Terraform: IAM users, groups, permissions, roles, multiple AWS accounts, and assuming roles.
+
+In this simple exercise you will create an IAM role for EC2 with a trust policy, attach permissions to access an S3 bucket, create an instance profile, and create the S3 bucket in a separate Terraform file.
 
 
 ## Tasks
 
-1. Make sure to install Terraform 0.12
-1. Start with updating content of `main.tf` in this directory (see sub-tasks in that file)
-1. Optionally, split content into `main.tf`, `variables.tf` and `outputs.tf` for better readability
+1. Make sure to install Terraform 0.12 (or 0.13) and configure AWS credentials.
+1. Update `main.tf` in this directory (see `@todo` comments in that file):
+   - Create a trust policy which allows the EC2 service to assume the role (`ec2.amazonaws.com`).
+   - Create an IAM role (`aws_iam_role`) using the trust policy.
+   - Create an IAM role policy (`aws_iam_role_policy`) which allows access to the S3 bucket created in `s3.tf`.
+   - Create an IAM instance profile (`aws_iam_instance_profile`) and attach the role to it.
+   - Add outputs for the role ARN, instance profile name, S3 bucket name, and S3 bucket ARN.
+1. Complete `s3.tf` to create the S3 bucket in a separate file.
+1. Run `terraform init`, `terraform validate`, and `terraform plan`.
+1. Apply the configuration and verify the resources have been created.
 
 
 ## Solutions
 
-Solutions are inside [solutions/0-basic](https://github.com/antonbabenko/terraform-best-practices-workshop/tree/master/solutions/0-basic) directory.
+Solutions are inside [solutions/iam](../../solutions/iam) directory:
+
+- `main.tf` - IAM role, trust policy, permissions, instance profile, and outputs.
+- `s3.tf` - S3 bucket used by the IAM policy.
 
 
 ## Extra tasks
 
-1. Verify that EC2 instance has been launched (using `aws_instance` data source, AWS CLI or AWS Console).
+1. Create an IAM user and an IAM group, add the user to the group, and attach a policy to the group.
 
-1. Launch 2 similar EC2 instances (using [`count` meta-argument](https://www.terraform.io/docs/configuration/resources.html#meta-arguments) on `aws_instance` resource) and output their public IPs.
+1. Configure the AWS provider to assume a role in another AWS account using `assume_role` block instead of static credentials.
 
-1. Explore various [Terraform built-in functions](https://www.terraform.io/docs/configuration/functions.html) and learn the difference between accessing element in a list using short form (`[0]`) and [element() function](https://www.terraform.io/docs/configuration/functions/element.html).
+1. Launch an EC2 instance which uses the created IAM instance profile.
 
-1. Connect to EC2 instance by SSH (eg, using EC2 keypair).
+1. Add a bucket policy to restrict access to the S3 bucket or deny non-encrypted uploads.
 
-1. Using [terraform-aws-elb module](https://github.com/terraform-aws-modules/terraform-aws-elb/) create a public-facing Elastic Load Balancer which will stay in front of EC2 instances launched by an autoscaling group.
-
-
-## Other tasks
-
-- [IAM resources](tasks/iam/README.md) - IAM users, groups, permissions, roles, multiple AWS accounts, and assuming roles.
+1. Explore the [IAM policy simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html) to verify the permissions granted to the role.
