@@ -5,16 +5,16 @@
 Create EC2 instance running Amazon Linux AMI in the public subnet (default VPC) using [aws_instance](https://www.terraform.io/docs/providers/aws/r/instance.html) resource and [aws_ami](https://www.terraform.io/docs/providers/aws/d/ami.html) data-source.
 
 
-## Tasks
+## Task
 
-1. Make sure to install Terraform 0.12
-1. Start with updating content of `main.tf` in this directory (see sub-tasks in that file)
+1. Make sure to install Terraform 1.17.3.
+1. Start with updating content of `main.tf` in the task directory (see sub-tasks in that file)
 1. Optionally, split content into `main.tf`, `variables.tf` and `outputs.tf` for better readability
 
 
-## Solutions
+## Solution
 
-Solutions are inside [solutions/0-basic](https://github.com/antonbabenko/terraform-best-practices-workshop/tree/master/solutions/0-basic) directory.
+Solution are inside [solution/main.tf](./solution/main.tf) directory.
 
 
 ## Extra tasks
